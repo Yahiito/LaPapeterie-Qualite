@@ -50,13 +50,69 @@ public class QualityPack implements PackResources {
         return parts.length >= 3 && FOLDERS.contains(parts[1]);
     }
 
+    /** Fichier fourni par le mod pour ce niveau (ou son niveau de repli), sinon null. */
+    private static Path provided(Src src, String ns, String path) {
+        for (Quality q = src.quality(); q != null; q = q.fallback()) {
+            Path p = src.mod().root().resolve("lapapeterie_quality").resolve(q.id).resolve("assets").resolve(ns).resolve(path);
+            if (Files.isRegularFile(p)) return p;
+        }
+        return null;
+    }
+
     private IoSupplier<InputStream> supplier(Src src, String ns, String path) {
         Path def = src.mod().root().resolve("assets").resolve(ns).resolve(path);
         if (!Files.isRegularFile(def)) return null;
         if (path.endsWith(".mcmeta")) return () -> Files.newInputStream(def);
-        Path made = src.mod().root().resolve("lapapeterie_quality").resolve(src.quality().id).resolve("assets").resolve(ns).resolve(path);
-        if (Files.isRegularFile(made)) return () -> Files.newInputStream(made);
+        if (src.quality() == Quality.REALISTIC) {
+            Path own = src.mod().root().resolve("lapapeterie_quality").resolve("realistic").resolve("assets").resolve(ns).resolve(path);
+            if (Files.isRegularFile(own)) return () -> Files.newInputStream(own);
+            Path fb = provided(src, ns, path);
+            return () -> realistic(src, def, fb, ns, path);
+        }
+        Path made = provided(src, ns, path);
+        if (made != null) return () -> Files.newInputStream(made);
         return () -> generated(def, src.quality(), ns, path);
+    }
+
+    /** Texture « Réaliste » refaite par RealisticEngine depuis le dessin d'origine (cache sur disque). */
+    private static InputStream realistic(Src src, Path def, Path fallback, String ns, String path) throws IOException {
+        Path fb = fallback != null ? fallback : def;
+        if (Files.isRegularFile(def.resolveSibling(def.getFileName() + ".mcmeta"))) return Files.newInputStream(fb); // animée : Ultra
+        Path low = src.mod().root().resolve("lapapeterie_quality").resolve("low").resolve("assets").resolve(ns).resolve(path);
+        Path from = Files.isRegularFile(low) ? low : def;
+        byte[] bytes = Files.readAllBytes(from);
+        CRC32 crc = new CRC32();
+        crc.update(bytes);
+        crc.update(src.mod().modId().getBytes());
+        Path cache = FMLPaths.GAMEDIR.get().resolve("lapapeterie_qualite_cache").resolve("realistic_v1").resolve(ns)
+                .resolve(path.substring(0, path.length() - 4) + "_" + Long.toHexString(crc.getValue()) + ".png");
+        if (Files.isRegularFile(cache)) return Files.newInputStream(cache);
+        try (NativeImage img = NativeImage.read(new ByteArrayInputStream(bytes));
+             NativeImage defImg = NativeImage.read(Files.newInputStream(def))) {
+            int w = img.getWidth(), h = img.getHeight();
+            int[] px = new int[w * h];
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) px[y * w + x] = abgrToArgb(img.getPixelRGBA(x, y));
+            int tw = Math.min(1024, defImg.getWidth() * 8);
+            int[] out = fr.lapapeterie.qualite.client.realistic.RealisticEngine.render(px, w, h, tw, src.mod().modId(), ns + "/" + path);
+            if (out == null) return Files.newInputStream(fb);
+            int th = out.length / tw;
+            try (NativeImage o = new NativeImage(tw, th, false)) {
+                for (int y = 0; y < th; y++) for (int x = 0; x < tw; x++) o.setPixelRGBA(x, y, abgrToArgb(out[y * tw + x]));
+                Files.createDirectories(cache.getParent());
+                Path tmp = cache.resolveSibling(cache.getFileName() + "." + Thread.currentThread().getId() + ".tmp");
+                o.writeToFile(tmp);
+                Files.move(tmp, cache, StandardCopyOption.REPLACE_EXISTING);
+            }
+            return Files.newInputStream(cache);
+        } catch (Exception e) {
+            ClientSetup.LOGGER.warn("Texture réaliste {}:{} impossible : {}", ns, path, e.toString());
+            return Files.newInputStream(fb);
+        }
+    }
+
+    /** ABGR (NativeImage) <-> ARGB : on échange rouge et bleu (même opération dans les deux sens). */
+    private static int abgrToArgb(int c) {
+        return (c & 0xFF00FF00) | (c >> 16 & 0xFF) | (c & 0xFF) << 16;
     }
 
     private static InputStream generated(Path def, Quality q, String ns, String path) throws IOException {
@@ -91,7 +147,11 @@ public class QualityPack implements PackResources {
     public IoSupplier<InputStream> getResource(PackType type, ResourceLocation loc) {
         if (type != PackType.CLIENT_RESOURCES) return null;
         Src src = byNamespace.get(loc.getNamespace());
-        if (src == null || !eligible(loc.getPath())) return null;
+        if (src == null) return null;
+        if (!eligible(loc.getPath())) { // modèles 3D, états de blocs… fournis pour ce niveau
+            Path p = provided(src, loc.getNamespace(), loc.getPath());
+            return p == null ? null : () -> Files.newInputStream(p);
+        }
         return supplier(src, loc.getNamespace(), loc.getPath());
     }
 
@@ -100,6 +160,22 @@ public class QualityPack implements PackResources {
         if (type != PackType.CLIENT_RESOURCES) return;
         Src src = byNamespace.get(ns);
         if (src == null) return;
+        // fichiers propres au niveau (modèles 3D, états de blocs, textures supplémentaires)
+        for (Quality q = src.quality(); q != null; q = q.fallback()) {
+            Path lb = src.mod().root().resolve("lapapeterie_quality").resolve(q.id).resolve("assets").resolve(ns);
+            Path ls = lb.resolve(prefix);
+            if (!Files.isDirectory(ls)) continue;
+            try (Stream<Path> s = Files.walk(ls)) {
+                s.filter(Files::isRegularFile).forEach(p -> {
+                    String rel = lb.relativize(p).toString().replace(java.io.File.separatorChar, '/');
+                    if (eligible(rel)) return; // les textures passent par supplier() plus bas
+                    ResourceLocation loc = ResourceLocation.tryBuild(ns, rel);
+                    if (loc != null) out.accept(loc, () -> Files.newInputStream(p));
+                });
+            } catch (IOException e) {
+                ClientSetup.LOGGER.warn("Lecture de {} impossible", ls, e);
+            }
+        }
         Path base = src.mod().root().resolve("assets").resolve(ns);
         Path start = base.resolve(prefix);
         if (!Files.isDirectory(start)) return;

@@ -2,7 +2,7 @@
 
 # 🖼️ La Papeterie - Qualité
 
-**Un seul écran pour choisir la qualité des textures de chaque mod La Papeterie installé, de 16x16 à 512x512.**
+**Un seul écran pour choisir la qualité des textures de chaque mod La Papeterie installé, de 16x16 à 512x512, plus un niveau Réaliste.**
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
@@ -37,6 +37,7 @@
 | Haute | 128x128 |
 | Très haute | 256x256 |
 | Ultra | 512x512 |
+| **Réaliste** | 512x512, textures refaites de zéro (matières réalistes) |
 
 - Concerne les blocs (posés), les objets (inventaire), les portes, les entités et les particules. Les interfaces (GUI) ne changent pas.
 - Appliqué tout de suite : les ressources sont rechargées, sans redémarrer le jeu.
@@ -74,6 +75,7 @@ Valeurs : `very_low`, `low`, `medium`, `high`, `very_high`, `ultra`. Un mod abse
 - Pour chaque texture, il prend dans l'ordre :
   1. le fichier fourni par le mod dans `lapapeterie_quality/<niveau>/assets/<modid>/textures/...` (texture faite à la main, par exemple les textures d'origine en 16x16 / 32x32) ;
   2. sinon une version générée à partir de la texture livrée (64x64) : moyenne des pixels pour les niveaux plus bas, Scale2x + grain fin et variations douces (raccord entre blocs gardé) pour les niveaux plus hauts.
+- **Réaliste** : chaque texture est refaite de zéro par le moteur `RealisticEngine` du mod. Du dessin d’origine, il ne garde que les formes et les couleurs. Il retrace les contours en courbes lisses, puis applique une vraie matière choisie d’après le nom de la texture : bitume à gravillons et fissures, béton à pores, brique, pierre, bois veiné, métal brossé, verre, tissu et rideau plissé, cuir, plastique, écran, peinture routière usée. Chaque zone a son relief (biseau éclairé, creux ombrés). Un mod peut fournir ses propres fichiers dans `lapapeterie_quality/realistic/` (textures, mais aussi modèles 3D et états de blocs), qui passent avant le moteur. Sinon, Ultra sert de repli.
 - Les textures générées sont gardées en cache dans `lapapeterie_qualite_cache/` (dossier du jeu) : seul le premier chargement d'un niveau est long. Supprimer ce dossier pour tout régénérer.
 - Les textures des mods sont fabriquées à l’avance avec les outils de ce dépôt :
   - `java tools/Redraw.java <mod> [exclusions]` : **redessine** chaque texture à partir de l’originale (16x16 / 32x32) pour les 6 niveaux. Il découpe la texture en zones (peinture, fond, briques, joints…) et retrace leurs contours en courbes lisses. L’intérieur de chaque zone reprend les nuances de l’original, avec un grain plus fin que l’original. Les textures se raccordent d’un bloc à l’autre.
