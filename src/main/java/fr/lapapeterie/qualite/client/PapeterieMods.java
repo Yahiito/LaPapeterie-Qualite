@@ -37,7 +37,8 @@ public final class PapeterieMods {
             Path root = info.getOwningFile().getFile().findResource("assets").getParent();
             list.add(new Entry(info.getModId(), info.getDisplayName(), info.getVersion().toString(), root, ns));
         }
-        list.sort(Comparator.comparing(Entry::name, String.CASE_INSENSITIVE_ORDER));
+        java.text.Collator col = java.text.Collator.getInstance(java.util.Locale.FRENCH);
+        list.sort(Comparator.comparing(Entry::name, col));
         cache = List.copyOf(list);
         return cache;
     }

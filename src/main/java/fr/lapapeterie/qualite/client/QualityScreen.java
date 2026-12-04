@@ -18,11 +18,13 @@ public class QualityScreen extends Screen {
     private final List<PapeterieMods.Entry> mods = PapeterieMods.all();
     private final Map<String, Quality> chosen = new HashMap<>();
     private int scroll;
+    private Quality all = Quality.MEDIUM;
 
     public QualityScreen(Screen parent) {
         super(Component.literal("Qualité des textures - La Papeterie"));
         this.parent = parent;
         for (PapeterieMods.Entry e : mods) chosen.put(e.modId(), QualityConfig.get(e.modId()));
+        if (!mods.isEmpty() && chosen.values().stream().distinct().count() == 1) all = chosen.get(mods.get(0).modId());
     }
 
     private int visibleRows() {
@@ -33,8 +35,9 @@ public class QualityScreen extends Screen {
     protected void init() {
         clearWidgets();
         int x = width / 2 - 155;
-        addRenderableWidget(CycleButton.builder(Quality::text).withValues(Quality.values()).withInitialValue(Quality.MEDIUM)
+        addRenderableWidget(CycleButton.builder(Quality::text).withValues(Quality.values()).withInitialValue(all)
                 .create(x, 30, 310, 20, Component.literal("Tous les mods"), (b, q) -> {
+                    all = q;
                     mods.forEach(e -> chosen.put(e.modId(), q));
                     init();
                 }));

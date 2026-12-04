@@ -75,6 +75,9 @@ Valeurs : `very_low`, `low`, `medium`, `high`, `very_high`, `ultra`. Un mod abse
   1. le fichier fourni par le mod dans `lapapeterie_quality/<niveau>/assets/<modid>/textures/...` (texture faite à la main, par exemple les textures d'origine en 16x16 / 32x32) ;
   2. sinon une version générée à partir de la texture livrée (64x64) : moyenne des pixels pour les niveaux plus bas, Scale2x + grain fin et variations douces (raccord entre blocs gardé) pour les niveaux plus hauts.
 - Les textures générées sont gardées en cache dans `lapapeterie_qualite_cache/` (dossier du jeu) : seul le premier chargement d'un niveau est long. Supprimer ce dossier pour tout régénérer.
+- Les textures des mods sont fabriquées à l’avance avec les outils de ce dépôt :
+  - `java tools/Redraw.java <mod> [exclusions]` : **redessine** chaque texture à partir de l’originale (16x16 / 32x32) pour les 6 niveaux. Il découpe la texture en zones (peinture, fond, briques, joints…) et retrace leurs contours en courbes lisses. L’intérieur de chaque zone reprend les nuances de l’original, avec un grain plus fin que l’original. Les textures se raccordent d’un bloc à l’autre.
+  - `java tools/GenQualite.java <mod>` : remplit les niveaux manquants des textures déjà dessinées en 64x64 (sans écraser un fichier existant).
 - Pour fournir une texture faite à la main pour un niveau, il suffit de l'ajouter au mod concerné dans `src/main/resources/lapapeterie_quality/<niveau>/assets/...` : elle remplace la version générée.
 
 ## 🛠️ Compiler depuis les sources
