@@ -1,0 +1,116 @@
+<div align="center">
+
+# 🖼️ La Papeterie - Qualité
+
+**Un seul écran pour choisir la qualité des textures de chaque mod La Papeterie installé, de 16x16 à 512x512.**
+
+![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
+![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Java](https://img.shields.io/badge/Java-17-007396)
+![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1F3E8C)
+
+</div>
+
+---
+
+## Sommaire
+
+- [Fonctionnalités](#-fonctionnalités)
+- [Installation](#-installation)
+- [Prise en main](#-prise-en-main)
+- [Commandes et configuration](#-commandes-et-configuration)
+- [Fonctionnement technique](#-fonctionnement-technique)
+- [Compiler depuis les sources](#-compiler-depuis-les-sources)
+- [La suite La Papeterie](#-la-suite-la-papeterie)
+- [Crédits et licence](#-crédits-et-licence)
+
+## ✨ Fonctionnalités
+
+- Un seul écran liste **tous les mods « La Papeterie - … » installés** qui ont des textures.
+- Une qualité par mod, ou la même pour tous d'un clic :
+
+| Niveau | Taille d'une texture de bloc |
+|---|---|
+| Très basse | 16x16 |
+| Basse | 32x32 |
+| Moyenne (par défaut) | 64x64 |
+| Haute | 128x128 |
+| Très haute | 256x256 |
+| Ultra | 512x512 |
+
+- Concerne les blocs (posés), les objets (inventaire), les portes, les entités et les particules. Les interfaces (GUI) ne changent pas.
+- Appliqué tout de suite : les ressources sont rechargées, sans redémarrer le jeu.
+- Aucune modification nécessaire dans les autres mods : ils fonctionnent aussi sans ce mod (en Moyenne).
+
+## 📦 Installation
+
+1. Installer Forge 1.20.1 (47.x).
+2. Mettre `lapapeterie_qualite-1.0.0.jar` dans le dossier `mods` **du client** (inutile sur le serveur).
+
+## 🎮 Prise en main
+
+Ouvrir l'écran de trois façons :
+- **Options > Graphismes** : bouton « Qualité La Papeterie... » en haut à gauche ;
+- **Mods** : bouton « Configurer » de La Papeterie - Qualité ;
+- **Mods** : bouton « Configurer » de n'importe quel mod La Papeterie qui n'a pas déjà son propre écran.
+
+Choisir la qualité de chaque mod (ou « Tous les mods »), puis **Appliquer**.
+
+> Très haute et Ultra demandent beaucoup de mémoire vidéo. Mettre tous les mods en Ultra peut dépasser la taille maximale de l'atlas de textures de la carte graphique : choisissez Ultra pour quelques mods seulement.
+
+## 💬 Commandes et configuration
+
+Aucune commande. Les choix sont enregistrés dans `config/lapapeterie_qualite.json` :
+
+```json
+{ "flenixroads": "high", "malisisdoors": "ultra", "cinematv": "very_low" }
+```
+
+Valeurs : `very_low`, `low`, `medium`, `high`, `very_high`, `ultra`. Un mod absent = `medium`.
+
+## 🔧 Fonctionnement technique
+
+- Le mod ajoute un pack de ressources interne, toujours actif (« La Papeterie - Qualité »), qui remplace les textures des mods dont la qualité n'est pas Moyenne.
+- Pour chaque texture, il prend dans l'ordre :
+  1. le fichier fourni par le mod dans `lapapeterie_quality/<niveau>/assets/<modid>/textures/...` (texture faite à la main, par exemple les textures d'origine en 16x16 / 32x32) ;
+  2. sinon une version générée à partir de la texture livrée (64x64) : moyenne des pixels pour les niveaux plus bas, Scale2x + grain fin et variations douces (raccord entre blocs gardé) pour les niveaux plus hauts.
+- Les textures générées sont gardées en cache dans `lapapeterie_qualite_cache/` (dossier du jeu) : seul le premier chargement d'un niveau est long. Supprimer ce dossier pour tout régénérer.
+- Pour fournir une texture faite à la main pour un niveau, il suffit de l'ajouter au mod concerné dans `src/main/resources/lapapeterie_quality/<niveau>/assets/...` : elle remplace la version générée.
+
+## 🛠️ Compiler depuis les sources
+
+Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
+
+```bash
+./gradlew build       # → build/libs/lapapeterie_qualite-1.0.0.jar
+./gradlew runClient   # lancer un client de test
+```
+
+## 🧩 La suite La Papeterie
+
+La Papeterie est une suite de mods développée par **Bready**, en collaboration avec **Yahiito**. Les projets restent indépendants : leurs dépendances sont indiquées dans chaque dépôt.
+
+| Mod | Auteur | Description |
+|---|---|---|
+| [La Papeterie - ArchitectureCraft](https://github.com/Bready214/LaPapeterie-ArchitectureCraft) | Bready | Portage 1.20.1 d'ArchitectureCraft : toits, colonnes, arches, fenêtres, escaliers… |
+| [La Papeterie - Casino](https://github.com/Bready214/LaPapeterie-Casino) | Bready | Jetons de casino et caisse de change pour MineVegas Casino. |
+| [La Papeterie - CinemaTV](https://github.com/Bready214/LaPapeterie-CinemaTV) | Bready | Écrans de cinéma et télévisions avec un OS intégré et un navigateur web. |
+| [La Papeterie - ColonyLife](https://github.com/Bready214/LaPapeterie-ColonyLife) | Bready | Citoyens MineColonies vivants : discussions par IA, mémoire, affinité. |
+| [La Papeterie - EarthHudFix](https://github.com/Bready214/LaPapeterie-EarthHudFix) | Bready | Masque les lignes de debug d'Earth Platform quand l'écran F3 est fermé. |
+| [La Papeterie - Économie](https://github.com/Yahiito/LaPapeterie-Economie) | Yahiito | Euros, comptes bancaires, cartes bancaires avec code, distributeurs. |
+| [La Papeterie - Electricity](https://github.com/Bready214/LaPapeterie-Electricity) | Bready | Électricité réaliste : volts, ampères, câbles, générateurs, batteries et machines. |
+| [La Papeterie - EssentialsX](https://github.com/Yahiito/LaPapeterie-EssentialsX) | Yahiito | Commandes essentielles (téléportation, admin, chat, modération) avec rôles et permissions. |
+| [La Papeterie - FlenixRoads](https://github.com/Bready214/LaPapeterie-FlenixRoads) | Bready | Portage 1.20.1 de FlenixRoads : routes à hauteur variable, peintures au sol, trottoirs. |
+| [La Papeterie - MalisisDoors](https://github.com/Bready214/LaPapeterie-MalisisDoors) | Bready | Portage 1.20.1 de MalisisDoors : portes animées et coulissantes, rideaux, digicode… |
+| [La Papeterie - MinePhone](https://github.com/Bready214/LaPapeterie-MinePhone) | Bready | Téléphones fonctionnels : carte SIM, appels, messages, photos, store d'applications, MineChats. |
+| [La Papeterie - MTR](https://github.com/Yahiito/LaPapeterie-MTR) | Yahiito | Addon Minecraft Transit Railway : rails tout droit et rapides, styles de voie, rames, écrans et annonces de gare. |
+| [La Papeterie - NoCraft](https://github.com/Yahiito/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
+| [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
+| [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
+| [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
+| [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
+## 📄 Crédits et licence
+
+Mod développé par **Yahiito** pour la suite La Papeterie.
+
+© Yahiito — Tous droits réservés.
