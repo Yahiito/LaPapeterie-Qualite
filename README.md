@@ -121,4 +121,4 @@ Mod développé par **Yahiito** pour la suite La Papeterie.
 © Yahiito — Tous droits réservés.
 
 - `node tools/real_models.js <dossier du mod> [--force]` : fabrique les textures **Réaliste** faites à l'avance (512 px) en lisant les modèles 3D : chaque face reçoit sa matière (métal brossé, bois, plastique, écran, verre, cuir, tissu) avec relief, ombre de contact et contours lissés ; les icônes gardent une silhouette ronde. Sortie : `lapapeterie_quality/realistic/`.
-- `node tools/scratch/<mod>.js <dossier du mod>` : textures **Réaliste dessinées de zéro** (formes vectorielles, relief, matières, texte) — `lib.js` (dessin), `faces.js` (faces des modèles 3D). Fait : Économie.
+- `node tools/scratch/<mod>.js <dossier du mod>` : textures **Réaliste dessinées de zéro** (formes vectorielles, relief, matières, texte) — `lib.js` (dessin), `faces.js` (faces des modèles 3D). Fait : Économie, Véhicules, Casino, ArchitectureCraft (`petits_mods.js`).
