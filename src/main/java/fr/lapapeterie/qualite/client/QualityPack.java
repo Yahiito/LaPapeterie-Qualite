@@ -59,7 +59,27 @@ public class QualityPack implements PackResources {
         return null;
     }
 
+    /** Variantes « Réaliste » des surfaces (asphalte, béton, pavés, pierre) : <texture>__rv1..3.png. */
+    static final int VARIANTS = 3;
+    private static final java.util.regex.Pattern VARIANT = java.util.regex.Pattern.compile("(.*)__rv([0-9])[.]png");
+
+    static boolean varied(String modId, String path) {
+        if (!path.startsWith("textures/block")) return false;
+        var m = fr.lapapeterie.qualite.client.realistic.RealisticEngine.classify(modId, path, false);
+        return switch (m) { case ASPHALT, CONCRETE, BRICK, STONE -> true; default -> false; };
+    }
+
     private IoSupplier<InputStream> supplier(Src src, String ns, String path) {
+        var vm = VARIANT.matcher(path);
+        if (vm.matches()) {
+            String basePath = vm.group(1) + ".png";
+            int n = vm.group(2).charAt(0) - 48;
+            if (src.quality() != Quality.REALISTIC || n < 1 || n > VARIANTS || !varied(src.mod().modId(), basePath)) return null;
+            Path def = src.mod().root().resolve("assets").resolve(ns).resolve(basePath);
+            if (!Files.isRegularFile(def)) return null;
+            Path fb = provided(src, ns, basePath);
+            return () -> realistic(src, def, fb, ns, basePath, "__rv" + n);
+        }
         Path def = src.mod().root().resolve("assets").resolve(ns).resolve(path);
         if (!Files.isRegularFile(def)) return null;
         if (path.endsWith(".mcmeta")) return () -> Files.newInputStream(def);
@@ -67,7 +87,7 @@ public class QualityPack implements PackResources {
             Path own = src.mod().root().resolve("lapapeterie_quality").resolve("realistic").resolve("assets").resolve(ns).resolve(path);
             if (Files.isRegularFile(own)) return () -> Files.newInputStream(own);
             Path fb = provided(src, ns, path);
-            return () -> realistic(src, def, fb, ns, path);
+            return () -> realistic(src, def, fb, ns, path, "");
         }
         Path made = provided(src, ns, path);
         if (made != null) return () -> Files.newInputStream(made);
@@ -75,7 +95,7 @@ public class QualityPack implements PackResources {
     }
 
     /** Texture « Réaliste » refaite par RealisticEngine depuis le dessin d'origine (cache sur disque). */
-    private static InputStream realistic(Src src, Path def, Path fallback, String ns, String path) throws IOException {
+    private static InputStream realistic(Src src, Path def, Path fallback, String ns, String path, String variant) throws IOException {
         Path fb = fallback != null ? fallback : def;
         if (Files.isRegularFile(def.resolveSibling(def.getFileName() + ".mcmeta"))) return Files.newInputStream(fb); // animée : Ultra
         Path low = src.mod().root().resolve("lapapeterie_quality").resolve("low").resolve("assets").resolve(ns).resolve(path);
@@ -85,7 +105,7 @@ public class QualityPack implements PackResources {
         crc.update(bytes);
         crc.update(src.mod().modId().getBytes());
         Path cache = FMLPaths.GAMEDIR.get().resolve("lapapeterie_qualite_cache").resolve("realistic_v1").resolve(ns)
-                .resolve(path.substring(0, path.length() - 4) + "_" + Long.toHexString(crc.getValue()) + ".png");
+                .resolve(path.substring(0, path.length() - 4) + variant + "_" + Long.toHexString(crc.getValue()) + ".png");
         if (Files.isRegularFile(cache)) return Files.newInputStream(cache);
         try (NativeImage img = NativeImage.read(new ByteArrayInputStream(bytes));
              NativeImage defImg = NativeImage.read(Files.newInputStream(def))) {
@@ -93,7 +113,7 @@ public class QualityPack implements PackResources {
             int[] px = new int[w * h];
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) px[y * w + x] = abgrToArgb(img.getPixelRGBA(x, y));
             int tw = Math.min(1024, defImg.getWidth() * 8);
-            int[] out = fr.lapapeterie.qualite.client.realistic.RealisticEngine.render(px, w, h, tw, src.mod().modId(), ns + "/" + path);
+            int[] out = fr.lapapeterie.qualite.client.realistic.RealisticEngine.render(px, w, h, tw, src.mod().modId(), ns + "/" + path + variant);
             if (out == null) return Files.newInputStream(fb);
             int th = out.length / tw;
             try (NativeImage o = new NativeImage(tw, th, false)) {
@@ -186,6 +206,15 @@ public class QualityPack implements PackResources {
                 ResourceLocation loc = ResourceLocation.tryBuild(ns, rel);
                 IoSupplier<InputStream> sup = loc == null ? null : supplier(src, ns, rel);
                 if (sup != null) out.accept(loc, sup);
+                if (sup != null && src.quality() == Quality.REALISTIC && rel.endsWith(".png") && varied(src.mod().modId(), rel)
+                        && !Files.isRegularFile(p.resolveSibling(p.getFileName() + ".mcmeta"))) {
+                    for (int n = 1; n <= VARIANTS; n++) {
+                        String vr = rel.substring(0, rel.length() - 4) + "__rv" + n + ".png";
+                        ResourceLocation vl = ResourceLocation.tryBuild(ns, vr);
+                        IoSupplier<InputStream> vs = vl == null ? null : supplier(src, ns, vr);
+                        if (vs != null) out.accept(vl, vs);
+                    }
+                }
             });
         } catch (IOException e) {
             ClientSetup.LOGGER.warn("Lecture de {} impossible", start, e);
