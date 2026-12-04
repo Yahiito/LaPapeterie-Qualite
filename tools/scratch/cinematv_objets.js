@@ -122,8 +122,16 @@ function skin(role, v, img) {
 }
 
 // ------------------------------------------------------------ objets
+// skin fidèle : tenue et visage d'origine gardés (chaque variante reste distincte), agrandis ×8, tissu légèrement grainé hors tête
+function skinFidele(img) {
+    const cv = new Canvas(S, S), k = S / img.w;
+    cv.fill((x, y) => { const sx = Math.floor(x / k), sy = Math.floor(y / k), o = (sy * img.w + sx) * 4; const a = img.px[o + 3]; if (a < 8) return null;
+        const c = [img.px[o], img.px[o + 1], img.px[o + 2]]; if (sy < 16) return [...c, a];
+        return [...mul(c, 0.95 + fbm(x / 6, y / 6, 7, 3) * 0.08 + (hash(x, y, 3) - 0.5) * 0.03), a]; });
+    return cv;
+}
 function portrait(role, img) {
-    const cv = new Canvas(S, S); const sk = skin(role, 0, img);
+    const cv = new Canvas(S, S); const sk = skinFidele(img);
     // tête de face agrandie, avec volume
     const face = (x, y) => { const sx = Math.floor(64 + (x - 96) / 320 * 64), sy = Math.floor(64 + (y - 96) / 320 * 64); return sk.get(Math.max(64, Math.min(127, sx)), Math.max(64, Math.min(127, sy))).slice(0, 3); };
     cv.shape(sd.rect(96, 96, 416, 416, 24), (x, y) => mul(face(x, y), 1.05 - (y - 96) / 320 * 0.15 + (1 - (x - 96) / 320) * 0.06), {bevel: 26, shadow: 14});
@@ -178,7 +186,7 @@ module.exports = function (MOD, SRC, save) {
     for (const n of Object.keys(DRINKS)) { save(bottle(n, false), 'item/drink/bottle_' + n); save(bottle(n, true), 'item/drink/bottle_' + n + '_empty'); }
     save(verre('flute'), 'item/drink/flute'); save(liquide('flute'), 'item/drink/flute_liquid');
     save(verre('glass'), 'item/drink/glass'); save(liquide('glass'), 'item/drink/glass_liquid');
-    for (const role of ['barman', 'dancer']) for (let v = 0; v < 4; v++) save(skin(role, v, L.readPng(path.join(SRC, `entity/npc/${role}_${v}.png`))), `entity/npc/${role}_${v}`);
+    for (const role of ['barman', 'dancer']) for (let v = 0; v < 4; v++) save(skinFidele(L.readPng(path.join(SRC, `entity/npc/${role}_${v}.png`))), `entity/npc/${role}_${v}`);
     save(portrait('barman', L.readPng(path.join(SRC, 'entity/npc/barman_0.png'))), 'item/barman');
     save(portrait('dancer', L.readPng(path.join(SRC, 'entity/npc/dancer_0.png'))), 'item/dancer');
     save(ticket(), 'item/entry_ticket'); save(abonnement(), 'item/subscription_card');
