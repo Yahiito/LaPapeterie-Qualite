@@ -74,7 +74,11 @@ public class QualityPack implements PackResources {
         if (vm.matches()) {
             String basePath = vm.group(1) + ".png";
             int n = vm.group(2).charAt(0) - 48;
-            if (src.quality() != Quality.REALISTIC || n < 1 || n > VARIANTS || !varied(src.mod().modId(), basePath)) return null;
+            if (src.quality() != Quality.REALISTIC || n < 1 || n > VARIANTS) return null;
+            // variante dessinée à la main (lapapeterie_quality/realistic/...__rvN.png) en priorité
+            Path ownV = src.mod().root().resolve("lapapeterie_quality").resolve("realistic").resolve("assets").resolve(ns).resolve(path);
+            if (Files.isRegularFile(ownV)) return () -> Files.newInputStream(ownV);
+            if (!varied(src.mod().modId(), basePath)) return null;
             Path def = src.mod().root().resolve("assets").resolve(ns).resolve(basePath);
             if (!Files.isRegularFile(def)) return null;
             Path fb = provided(src, ns, basePath);

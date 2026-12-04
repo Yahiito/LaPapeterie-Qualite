@@ -58,6 +58,7 @@ function repaint(img, K, name, seed, opts = {}) {
         if (!fn) continue;
         const r = regions[id];
         let colr = fn(X + 0.5, Y + 0.5);
+        if (opts.tint) colr = mul(colr, opts.tint(id, r));
         const d = D[i];
         if (d < bev) {
             const gx = (D[Math.min(i + 1, W * H - 1)] - D[Math.max(i - 1, 0)]), gy = (D[Math.min(i + W, W * H - 1)] - D[Math.max(i - W, 0)]);

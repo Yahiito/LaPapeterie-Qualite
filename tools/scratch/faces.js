@@ -33,6 +33,8 @@ function matFn(mat, c, s, horiz) {
         case 'rubber': return M.rubber(c, s);
         case 'fabric': return M.fabric(c, s);
         case 'paper': return M.paper(c, s);
+        case 'concrete': return M.concrete(c, s);
+        case 'clay': return (x, y) => mul(col(c), 0.86 + fbm(x / 6, y / 6, s, 3) * 0.22 + (hash(x, y, s) - 0.5) * 0.08);
         default: return M.paint(c, s);
     }
 }
