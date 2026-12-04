@@ -40,7 +40,7 @@ function repaint(img, K, name, seed, opts = {}) {
         for (let j = -1; j <= 2; j++) for (let i = -1; i <= 2; i++) {
             const sx = Math.min(w - 1, Math.max(0, x0 + i)), sy = Math.min(h - 1, Math.max(0, y0 + j));
             const dx = Math.abs(fx - (x0 + i)), dy = Math.abs(fy - (y0 + j));
-            const wt = Math.max(0, 1.5 - dx) * Math.max(0, 1.5 - dy); if (wt <= 0) continue;
+            const ext = opts.sharp ? 1 : 1.5, wt = Math.max(0, ext - dx) * Math.max(0, ext - dy); if (wt <= 0) continue;
             const l = lab[sy * w + sx]; votes.set(l, (votes.get(l) || 0) + wt * wt);
         }
         let bl = 0, bv = -1; for (const [l, v] of votes) if (v > bv) { bv = v; bl = l; }

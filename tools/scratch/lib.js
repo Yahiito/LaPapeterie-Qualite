@@ -66,7 +66,7 @@ function vnoise(x, y, s) {
 function fbm(x, y, s, oct = 4) { let v = 0, a = 1, n = 0; for (let o = 0; o < oct; o++) { v += a * vnoise(x, y, s + o * 31); n += a; a *= 0.5; x *= 2; y *= 2; } return v / n; }
 
 // ------------------------------------------------------------ couleurs
-const hex = h => { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
+const hex = h => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
 const col = c => typeof c === 'string' ? hex(c) : c;
 const mix = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);
 const mul = (c, k) => c.map(v => v * k);
