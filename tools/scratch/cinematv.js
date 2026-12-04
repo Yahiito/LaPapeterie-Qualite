@@ -81,35 +81,7 @@ function slats(c, s) { const cv = new Canvas(S, S); for (let i = 0; i < 8; i++) 
 function label(t, bg, fg, s) { const cv = new Canvas(S, S); full(cv, M.paper(bg, s)); cv.shape(sd.rect(30, 30, S - 30, S - 30, 10), () => [...col(fg), 0], {}); cv.shape(sd.sub(sd.rect(30, 30, S - 30, S - 30, 14), sd.rect(42, 42, S - 42, S - 42, 10)), () => col(fg), {}); text(cv, t, 256, 230, 70, fg, {weight: 0.18}); cv.shape(sd.rect(120, 320, 392, 330), () => col(fg), {}); text(cv, 'PREMIUM', 256, 380, 32, fg, {weight: 0.14}); return cv; }
 function scanner(on, s) { const cv = new Canvas(S, S); full(cv, M.plastic('#1c1c1e', s), 10); cv.shape(sd.rect(90, 110, 422, 290, 14), () => [10, 10, 12], {bevel: 10, height: -1}); cv.shape(sd.rect(110, 130, 402, 270, 6), (x, y) => on ? mix([20, 120, 50], [80, 230, 120], Math.max(0, 1 - Math.abs(y - 200) / 70)) : [24, 26, 28], {}); if (on) cv.shade((x, y) => (Math.floor(y) % 6 < 2 ? 0.85 : 1), 110, 130, 402, 270); cv.shape(sd.rect(180, 360, 332, 400, 10), M.plastic(on ? '#30e060' : '#c02020', s), {bevel: 8}); if (on) glow(cv, 256, 380, 120, '#30e060', 0.25); return cv; }
 
-// étiquette des bouteilles : zone claire repérée dans le plan, texte redessiné net
-const LABELS = {biere: ['BIERE'], champagne: ['CHAMP'], cola: ['COLA'], grenadine: ['SIROP', 'GRENADINE'], jus_orange: ['JUS', 'ORANGE'], jus_pomme: ['JUS', 'POMME'], limonade: ['LIMONADE'], pastis: ['PASTIS'], rhum: ['RHUM'], soda_orange: ['ORANGE'], vodka: ['VODKA'], whisky: ['WHISKY', 'N.7']};
-function bottleLabel(cv, img, name) {
-    const t = LABELS[name]; if (!t) return;
-    // rectangle des pixels clairs de la moitié gauche
-    let x0 = 99, y0 = 99, x1 = -1, y1 = -1, ink = [0, 0, 0], n = 0;
-    for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w / 2; x++) { const o = (y * img.w + x) * 4, l = 0.3 * img.px[o] + 0.59 * img.px[o + 1] + 0.11 * img.px[o + 2]; if (img.px[o + 3] > 128 && l > 175) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } }
-    if (x1 < 0 || x1 - x0 < 6) return;
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const o = (y * img.w + x) * 4, l = 0.3 * img.px[o] + 0.59 * img.px[o + 1] + 0.11 * img.px[o + 2]; if (l < 150 && img.px[o + 3] > 128) { ink[0] += img.px[o]; ink[1] += img.px[o + 1]; ink[2] += img.px[o + 2]; n++; } }
-    ink = n ? ink.map(v => v / n) : [40, 40, 40];
-    let bg = [0, 0, 0]; { const o = (y0 * img.w + x0) * 4; bg = [img.px[o], img.px[o + 1], img.px[o + 2]]; }
-    const X0 = x0 * 8, Y0 = y0 * 8, X1 = (x1 + 1) * 8, Y1 = (y1 + 1) * 8, w = X1 - X0, h = Y1 - Y0;
-    cv.shape(sd.rect(X0 + 4, Y0 + h * 0.12, X1 - 4, Y1 - h * 0.12, 6), M.paper(bg, 3), {bevel: 3});
-    const size = Math.min(h * 0.6 / t.length, (w * 0.86) / (Math.max(...t.map(s => s.length)) * 0.97));
-    t.forEach((s, i) => text(cv, s, X0 + w / 2, Y0 + h / 2 + (i - (t.length - 1) / 2) * size * 1.35, size, ink, {weight: 0.17}));
-}
-
 const only = process.argv[3];
 for (const [n, f] of Object.entries(R)) if (!only || n === only) save(f(n.length * 37 + n.charCodeAt(0)), 'block/' + n);
-if (!only) {
-    // personnages, bouteilles, verres et icônes : plan gardé, repeints zone par zone
-    const walk = (d, fn) => { for (const e of fs.readdirSync(d, {withFileTypes: true})) { const p = path.join(d, e.name); e.isDirectory() ? walk(p, fn) : fn(p); } };
-    for (const dir of ['entity', 'item']) walk(path.join(SRC, dir), f => {
-        if (!f.endsWith('.png')) return;
-        const rel = path.relative(SRC, f).split(path.sep).join('/').replace('.png', '');
-        const img = L.readPng(f), cv = repaint(img, 8, rel, rel.length * 7, {tol: 12, minArea: 1, bevel: 4, sharp: true});
-        const m = rel.match(/drink[/]bottle_(.+?)(_empty)?$/);
-        if (m) bottleLabel(cv, img, m[1]);
-        save(cv, rel);
-    });
-}
+if (!only) require('./cinematv_objets')(MOD, SRC, save);
 console.log('CinemaTV : textures dessinées');
