@@ -59,8 +59,8 @@ public class QualityPack implements PackResources {
         return null;
     }
 
-    /** Variantes « Réaliste » des surfaces (asphalte, béton, pavés, pierre) : <texture>__rv1..3.png. */
-    static final int VARIANTS = 3;
+    /** Variantes « Réaliste » des surfaces (asphalte, béton, pavés, pierre) : <texture>__rv1..7.png. */
+    static final int VARIANTS = 7;
     private static final java.util.regex.Pattern VARIANT = java.util.regex.Pattern.compile("(.*)__rv([0-9])[.]png");
 
     static boolean varied(String modId, String path) {
