@@ -9,6 +9,7 @@ public enum Quality {
     MEDIUM("medium", "Moyenne", 64),
     HIGH("high", "Haute", 128),
     VERY_HIGH("very_high", "Très haute", 256),
+    /** Plus proposé au choix : sert seulement de secours au Réaliste (fichiers lapapeterie_quality/ultra des mods). */
     ULTRA("ultra", "Ultra", 512),
     /** Textures (et modèles 3D quand le mod en fournit) refaites de zéro, aussi réalistes que possible, en 512x512. */
     REALISTIC("realistic", "Réaliste", 512);
@@ -32,7 +33,13 @@ public enum Quality {
         return Component.literal(label + " (" + size + "x" + size + ")");
     }
 
+    /** Niveaux proposés dans l'écran : tous sauf Ultra (le 512x512 n'existe plus qu'en Réaliste). */
+    public static Quality[] choices() {
+        return java.util.Arrays.stream(values()).filter(q -> q != ULTRA).toArray(Quality[]::new);
+    }
+
     public static Quality byId(String id) {
+        if ("ultra".equals(id)) return REALISTIC; // anciens réglages
         for (Quality q : values()) if (q.id.equals(id)) return q;
         return MEDIUM;
     }

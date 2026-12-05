@@ -36,7 +36,6 @@
 | Moyenne (par défaut) | 64x64 |
 | Haute | 128x128 |
 | Très haute | 256x256 |
-| Ultra | 512x512 |
 | **Réaliste** | 512x512, textures refaites de zéro (matières réalistes) |
 
 - Concerne les blocs (posés), les objets (inventaire), les portes, les entités, les particules et les vêtements de PersoManager. Les interfaces (GUI) ne changent pas.
@@ -46,7 +45,7 @@
 ## 📦 Installation
 
 1. Installer Forge 1.20.1 (47.x).
-2. Mettre `lapapeterie_qualite-1.0.2.jar` dans le dossier `mods` **du client** (inutile sur le serveur).
+2. Mettre `lapapeterie_qualite-1.0.3.jar` dans le dossier `mods` **du client** (inutile sur le serveur).
 
 ## 🎮 Prise en main
 
@@ -59,17 +58,19 @@ Ouvrir l'écran de trois façons :
 
 Choisir la qualité de chaque mod (ou « Tous les mods »), puis **Appliquer**.
 
-> Très haute et Ultra demandent beaucoup de mémoire vidéo. Mettre tous les mods en Ultra peut dépasser la taille maximale de l'atlas de textures de la carte graphique : choisissez Ultra pour quelques mods seulement.
+> Très haute et Réaliste demandent beaucoup de mémoire vidéo. Mettre tous les mods en Réaliste peut dépasser la taille maximale de l'atlas de textures de la carte graphique : choisissez Réaliste pour quelques mods seulement.
+>
+> Le niveau Ultra (512x512 agrandi) n'existe plus depuis la 1.0.3 : le 512x512 est réservé au Réaliste. Un ancien réglage `ultra` passe en Réaliste.
 
 ## 💬 Commandes et configuration
 
 Aucune commande. Les choix sont enregistrés dans `config/lapapeterie_qualite.json` :
 
 ```json
-{ "flenixroads": "high", "malisisdoors": "ultra", "cinematv": "very_low" }
+{ "flenixroads": "high", "malisisdoors": "realistic", "cinematv": "very_low" }
 ```
 
-Valeurs : `very_low`, `low`, `medium`, `high`, `very_high`, `ultra`. Un mod absent = `medium`.
+Valeurs : `very_low`, `low`, `medium`, `high`, `very_high`, `realistic`. Un mod absent = `medium`.
 
 ## 🔧 Fonctionnement technique
 
@@ -77,7 +78,7 @@ Valeurs : `very_low`, `low`, `medium`, `high`, `very_high`, `ultra`. Un mod abse
 - Pour chaque texture, il prend dans l'ordre :
   1. le fichier fourni par le mod dans `lapapeterie_quality/<niveau>/assets/<modid>/textures/...` (texture faite à la main, par exemple les textures d'origine en 16x16 / 32x32) ;
   2. sinon une version générée à partir de la texture livrée (64x64) : moyenne des pixels pour les niveaux plus bas, Scale2x + grain fin et variations douces (raccord entre blocs gardé) pour les niveaux plus hauts.
-- **Réaliste** : chaque texture est refaite de zéro par le moteur `RealisticEngine` du mod. Du dessin d’origine, il ne garde que les formes et les couleurs. Il retrace les contours en courbes lisses, puis applique une vraie matière choisie d’après le nom de la texture : bitume à gravillons et fissures, béton à pores, brique, pierre, bois veiné, métal brossé, verre, tissu et rideau plissé, cuir, plastique, écran, peinture routière usée. Chaque zone a son relief (biseau éclairé, creux ombrés). Un mod peut fournir ses propres fichiers dans `lapapeterie_quality/realistic/` (textures, mais aussi modèles 3D et états de blocs), qui passent avant le moteur. Sinon, Ultra sert de repli.
+- **Réaliste** : chaque texture est refaite de zéro par le moteur `RealisticEngine` du mod. Du dessin d’origine, il ne garde que les formes et les couleurs. Il retrace les contours en courbes lisses, puis applique une vraie matière choisie d’après le nom de la texture : bitume à gravillons et fissures, béton à pores, brique, pierre, bois veiné, métal brossé, verre, tissu et rideau plissé, cuir, plastique, écran, peinture routière usée. Chaque zone a son relief (biseau éclairé, creux ombrés). Un mod peut fournir ses propres fichiers dans `lapapeterie_quality/realistic/` (textures, mais aussi modèles 3D et états de blocs), qui passent avant le moteur. Sinon, les fichiers `lapapeterie_quality/ultra/` d'un mod servent de repli.
 - Les textures générées sont gardées en cache dans `lapapeterie_qualite_cache/` (dossier du jeu) : seul le premier chargement d'un niveau est long. Supprimer ce dossier pour tout régénérer.
 - Les textures des mods sont fabriquées à l’avance avec les outils de ce dépôt :
   - `java tools/Redraw.java <mod> [exclusions]` : **redessine** chaque texture à partir de l’originale (16x16 / 32x32) pour les 6 niveaux. Il découpe la texture en zones (peinture, fond, briques, joints…) et retrace leurs contours en courbes lisses. L’intérieur de chaque zone reprend les nuances de l’original, avec un grain plus fin que l’original. Les textures se raccordent d’un bloc à l’autre.
@@ -89,7 +90,7 @@ Valeurs : `very_low`, `low`, `medium`, `high`, `very_high`, `ultra`. Un mod abse
 Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
 
 ```bash
-./gradlew build       # → build/libs/lapapeterie_qualite-1.0.2.jar
+./gradlew build       # → build/libs/lapapeterie_qualite-1.0.3.jar
 ./gradlew runClient   # lancer un client de test
 ```
 

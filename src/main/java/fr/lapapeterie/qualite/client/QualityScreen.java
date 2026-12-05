@@ -35,7 +35,7 @@ public class QualityScreen extends Screen {
     protected void init() {
         clearWidgets();
         int x = width / 2 - 155;
-        addRenderableWidget(CycleButton.builder(Quality::text).withValues(Quality.values()).withInitialValue(all)
+        addRenderableWidget(CycleButton.builder(Quality::text).withValues(Quality.choices()).withInitialValue(all)
                 .create(x, 30, 310, 20, Component.literal("Tous les mods"), (b, q) -> {
                     all = q;
                     mods.forEach(e -> chosen.put(e.modId(), q));
@@ -45,7 +45,7 @@ public class QualityScreen extends Screen {
         int y = 60;
         for (int i = scroll; i < Math.min(mods.size(), scroll + visibleRows()); i++, y += ROW) {
             PapeterieMods.Entry e = mods.get(i);
-            addRenderableWidget(CycleButton.builder(Quality::text).withValues(Quality.values()).withInitialValue(chosen.get(e.modId()))
+            addRenderableWidget(CycleButton.builder(Quality::text).withValues(Quality.choices()).withInitialValue(chosen.get(e.modId()))
                     .create(x, y, 310, 20, Component.literal(e.name().replace("La Papeterie - ", "")), (b, q) -> chosen.put(e.modId(), q)));
         }
         addRenderableWidget(Button.builder(Component.literal("Appliquer"), b -> apply()).bounds(width / 2 - 155, height - 28, 150, 20).build());
@@ -83,7 +83,7 @@ public class QualityScreen extends Screen {
         g.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
         if (mods.isEmpty()) g.drawCenteredString(font, "Aucun mod La Papeterie avec des textures n'est installé.", width / 2, 70, 0xAAAAAA);
         boolean heavy = chosen.values().stream().anyMatch(q -> q.size >= 256);
-        g.drawCenteredString(font, heavy ? "Très haute / Ultra : beaucoup de mémoire vidéo, le premier chargement est long."
+        g.drawCenteredString(font, heavy ? "Très haute / Réaliste : beaucoup de mémoire vidéo, le premier chargement est long."
                 : "Moyenne = qualité par défaut. Les textures sont générées au premier chargement puis gardées en cache.",
                 width / 2, height - 44, heavy ? 0xFFAA55 : 0x909090);
     }
