@@ -50,6 +50,8 @@
 
 ## 🎮 Prise en main
 
+Au tout premier lancement, l'écran s'ouvre tout seul avant le menu principal pour choisir la qualité (modifiable ensuite).
+
 Ouvrir l'écran de trois façons :
 - **Options > Graphismes** : bouton « Qualité La Papeterie... » en haut à gauche ;
 - **Mods** : bouton « Configurer » de La Papeterie - Qualité ;

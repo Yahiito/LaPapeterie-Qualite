@@ -27,6 +27,14 @@ public final class ClientSetup {
         modBus.addListener(ClientSetup::addPacks);
         modBus.addListener(ClientSetup::setup);
         MinecraftForge.EVENT_BUS.addListener(ClientSetup::screenInit);
+        MinecraftForge.EVENT_BUS.addListener(ClientSetup::firstLaunch);
+    }
+
+    /** Premier lancement : propose le choix de la qualité avant l'écran titre (modifiable ensuite dans Options > Graphismes). */
+    private static void firstLaunch(ScreenEvent.Opening event) {
+        if (!(event.getNewScreen() instanceof net.minecraft.client.gui.screens.TitleScreen title) || !QualityConfig.firstRun()) return;
+        QualityConfig.save(); // ne demande qu'une fois, même si le joueur annule
+        event.setNewScreen(new QualityScreen(title));
     }
 
     private static void addPacks(AddPackFindersEvent event) {

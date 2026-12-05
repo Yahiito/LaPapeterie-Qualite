@@ -46,6 +46,11 @@ public final class QualityConfig {
         }
     }
 
+    /** Premier lancement : aucun fichier de réglages encore écrit. */
+    public static boolean firstRun() {
+        return !Files.exists(file());
+    }
+
     public static synchronized void save() {
         JsonObject o = new JsonObject();
         LEVELS.forEach((k, v) -> o.addProperty(k, v.id));
