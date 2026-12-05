@@ -73,7 +73,7 @@ module.exports = function (OUT) {
     atlas('portant', [], {post: 'metal', rail: 'metal', top_bar: 'metal', foot: 'metal'});
     atlas('etal', [], {ardoise: 'paint', poteau: 'wood', pied: 'wood', support: 'wood'});
     atlas('caisse_auto', [
-        [/^ecran$/, on(['north', 'south'], (cv, f, c, s, b) => D.screen(cv, f, c, s, b, ['SCANNEZ', 'VOS ARTICLES']))],
+        [/^ecran$/, on(['north', 'south'], (cv, f, c, s, b) => D.screen(cv, f, c, s, b, []))],
         [/tpe_corps/, on(['up'], tpeTop)],
         [/tpe_fente|tpe_imprimante/, on(['north', 'south', 'up'], D.slot)],
         [/voyant/, on(['north', 'south', 'east', 'west', 'up'], D.led('#30ff60'))],
