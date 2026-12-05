@@ -144,6 +144,28 @@ function carte() {
     cv.save(path.join(OUT, 'item/carte_bancaire.png'));
 }
 
+
+// ------------------------------------------------------------ bâton de gérant (relie les caisses)
+function cleGerant() {
+    const cv = new Canvas(S, S), s = 77;
+    const ax = 70, ay = 442, bx = 400, by = 112; // diagonale comme les outils Minecraft
+    const at = t => [ax + (bx - ax) * t, ay + (by - ay) * t];
+    // manche caoutchouc
+    const [g0x, g0y] = at(0), [g1x, g1y] = at(0.42);
+    cv.shape(sd.seg(g0x, g0y, g1x, g1y, 30), (x, y) => mul(M.rubber('#26272b', s)(x, y), 1 + 0.12 * Math.sin((x + y) * 0.22)), {bevel: 10, shadow: 8, shadowK: 0.6});
+    for (let i = 1; i < 6; i++) { const [x, y] = at(0.04 + i * 0.065); cv.shape(sd.seg(x - 21, y - 21, x + 21, y + 21, 3), () => [14, 14, 16], {bbox: [x - 26, y - 26, x + 26, y + 26]}); }
+    // tige métal brossé
+    const [t1x, t1y] = at(0.88);
+    cv.shape(sd.seg(g1x, g1y, t1x, t1y, 17), (x, y) => M.brushed(mix(col('#b8bec8'), col('#eef1f5'), Math.max(0, 0.6 - Math.abs(((x - y) - (ax - ay)) / 60))), s)(x, y), {bevel: 8, shadow: 6, shadowK: 0.5});
+    // bague dorée entre manche et tige
+    cv.shape(sd.seg(...at(0.40), ...at(0.46), 34), (x, y) => M.brushed(col('#c9a24a'), s + 1)(x, y), {bevel: 8, shadow: 4});
+    // tête de lecture : disque avec LED verte
+    const [hx, hy] = at(0.93);
+    cv.shape(sd.circle(hx, hy, 50), (x, y) => M.plastic(mix(col('#3a3f48'), col('#1c1f24'), (y - hy + 50) / 100), s + 2)(x, y), {bevel: 12, shadow: 9, shadowK: 0.6});
+    for (let i = 0; i < 3; i++) cv.shape(sd.ring(hx, hy, 14 + i * 10, 17 + i * 10), () => [120, 220, 255, 120 - i * 30], {bbox: [hx - 50, hy - 50, hx + 50, hy + 50]});
+    cv.shape(sd.circle(hx, hy, 10), (x, y) => mix([90, 255, 140], [255, 255, 255], Math.max(0, 1 - Math.hypot(x - hx + 3, y - hy + 3) / 6)), {bevel: 3, height: 1});
+    cv.save(path.join(OUT, 'item/cle_gerant.png'));
+}
 module.exports = {star, rainbow, OUT, coinMetal};
 if (require.main === module) {
     for (const v of [5, 10, 20, 50, 100, 200, 500]) billet(v);
@@ -151,6 +173,7 @@ if (require.main === module) {
     piece('piece_10_centimes', 10, 'CENT', 'nordic'); piece('piece_20_centimes', 20, 'CENT', 'nordic'); piece('piece_50_centimes', 50, 'CENT', 'nordic');
     piece('piece_1_euro', 1, 'EURO', '1e'); piece('piece_2_euros', 2, 'EURO', '2e');
     carte();
+    cleGerant();
     require('./economie_blocs')(OUT);
     console.log('Économie : textures dessinées');
 }

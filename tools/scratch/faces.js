@@ -96,7 +96,6 @@ const D = {
         for (let i = 0; i < n; i++) {
             const lx = x0 + (i + 0.15) * w / n, lw = w / n * 0.7;
             cv.shape(sd.rect(lx, y0 + h * 0.15, lx + lw, y1 - h * 0.15, 1), () => (i % 3 === 1 ? [250, 220, 60] : [255, 255, 255]), {bevel: 1, bbox: [lx - 1, y0, lx + lw + 1, y1]});
-            if (h > 8) text(cv, ['1,99', '2,49', '0,89', '4,20', '3,15'][(i + Math.round(x0)) % 5], lx + lw / 2, (y0 + y1) / 2, h * 0.42, [40, 40, 50], {weight: 0.16});
         }
     },
     perforated(cv, f, c, s, [x0, y0, x1, y1]) {

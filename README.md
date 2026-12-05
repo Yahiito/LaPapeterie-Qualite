@@ -39,14 +39,14 @@
 | Ultra | 512x512 |
 | **Réaliste** | 512x512, textures refaites de zéro (matières réalistes) |
 
-- Concerne les blocs (posés), les objets (inventaire), les portes, les entités et les particules. Les interfaces (GUI) ne changent pas.
+- Concerne les blocs (posés), les objets (inventaire), les portes, les entités, les particules et les vêtements de PersoManager. Les interfaces (GUI) ne changent pas.
 - Appliqué tout de suite : les ressources sont rechargées, sans redémarrer le jeu.
 - Aucune modification nécessaire dans les autres mods : ils fonctionnent aussi sans ce mod (en Moyenne).
 
 ## 📦 Installation
 
 1. Installer Forge 1.20.1 (47.x).
-2. Mettre `lapapeterie_qualite-1.0.0.jar` dans le dossier `mods` **du client** (inutile sur le serveur).
+2. Mettre `lapapeterie_qualite-1.0.2.jar` dans le dossier `mods` **du client** (inutile sur le serveur).
 
 ## 🎮 Prise en main
 
@@ -89,7 +89,7 @@ Valeurs : `very_low`, `low`, `medium`, `high`, `very_high`, `ultra`. Un mod abse
 Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
 
 ```bash
-./gradlew build       # → build/libs/lapapeterie_qualite-1.0.0.jar
+./gradlew build       # → build/libs/lapapeterie_qualite-1.0.2.jar
 ./gradlew runClient   # lancer un client de test
 ```
 

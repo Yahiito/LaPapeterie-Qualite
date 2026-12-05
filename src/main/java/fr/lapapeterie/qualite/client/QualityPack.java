@@ -30,7 +30,7 @@ import java.util.zip.CRC32;
  */
 public class QualityPack implements PackResources {
     public static final String ID = "lapapeterie_qualite";
-    private static final Set<String> FOLDERS = Set.of("block", "blocks", "item", "items", "entity", "particle", "vehicle", "models");
+    private static final Set<String> FOLDERS = Set.of("block", "blocks", "item", "items", "entity", "particle", "vehicle", "models", "clothing");
 
     private record Src(PapeterieMods.Entry mod, Quality quality) {}
 

@@ -60,7 +60,6 @@ module.exports = function (OUT) {
     atlas('gondole', [
         [/price_strip/, on(['north'], D.priceStrip)],
         [/back_panel|upright/, on(['north', 'south', 'east', 'west'], D.perforated)],
-        [/header/, on(['north'], D.label('PROMO', [210, 40, 40], [255, 255, 255]))],
     ], {price_strip: 'paint', back_panel: 'paint', upright: 'paint'});
     atlas('rayonnage_mural', [
         [/price_strip/, on(['north'], D.priceStrip)],
@@ -72,6 +71,13 @@ module.exports = function (OUT) {
         [/sign/, on(['north'], D.label('BOISSONS', [30, 120, 200], [255, 255, 255]))],
     ], {glass_door: 'metal', handle: 'metal', back: 'paint', side: 'paint', top: 'paint', bottom: 'paint', shelf: 'metal', sign: 'paint'});
     atlas('portant', [], {post: 'metal', rail: 'metal', top_bar: 'metal', foot: 'metal'});
+    atlas('etal', [], {ardoise: 'paint', poteau: 'wood', pied: 'wood', support: 'wood'});
+    atlas('caisse_auto', [
+        [/^ecran$/, on(['north', 'south'], (cv, f, c, s, b) => D.screen(cv, f, c, s, b, ['SCANNEZ', 'VOS ARTICLES']))],
+        [/tpe_corps/, on(['up'], tpeTop)],
+        [/tpe_fente|tpe_imprimante/, on(['north', 'south', 'up'], D.slot)],
+        [/voyant/, on(['north', 'south', 'east', 'west', 'up'], D.led('#30ff60'))],
+    ], {ecran: 'paint', dos_ecran: 'paint', tpe_corps: 'paint', colonne: 'metal', cou: 'metal', table: 'paint', socle: 'paint', pied: 'metal'});
     atlas('portique_antivol', [
         [/post/, on(['north', 'south'], (cv, f, c, s, [x0, y0, x1, y1]) => {
             const w = x1 - x0;
