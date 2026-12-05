@@ -92,10 +92,10 @@ const D = {
         const w = x1 - x0, h = y1 - y0;
         if (h < 3) return;
         cv.shape(sd.rect(x0, y0, x1, y1, 0), M.plastic([238, 238, 232], s), {bevel: 1.5, bbox: [x0, y0, x1, y1]});
-        const n = Math.max(1, Math.round(w / (h * 3.2)));
-        for (let i = 0; i < n; i++) {
-            const lx = x0 + (i + 0.15) * w / n, lw = w / n * 0.7;
-            cv.shape(sd.rect(lx, y0 + h * 0.15, lx + lw, y1 - h * 0.15, 1), () => (i % 3 === 1 ? [250, 220, 60] : [255, 255, 255]), {bevel: 1, bbox: [lx - 1, y0, lx + lw + 1, y1]});
+        // une étiquette blanche par case, centrée sous le prix (prix écartés de 9 % du centre, comme ShelfRenderer)
+        for (let i = 0; i < 3; i++) {
+            const cx = x0 + w / 2 + ((i + 0.5) / 3 - 0.5) * w * 1.09, lw = Math.min(w / 3 * 0.8, 2 * (x1 - cx - 1), 2 * (cx - x0 - 1));
+            cv.shape(sd.rect(cx - lw / 2, y0 + h * 0.15, cx + lw / 2, y1 - h * 0.15, 1), () => [255, 255, 255], {bevel: 1, bbox: [cx - lw / 2 - 1, y0, cx + lw / 2 + 1, y1]});
         }
     },
     perforated(cv, f, c, s, [x0, y0, x1, y1]) {
