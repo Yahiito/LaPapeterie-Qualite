@@ -26,8 +26,7 @@
 
 ## ✨ Fonctionnalités
 
-- Un seul écran liste **tous les mods « La Papeterie - … » installés** qui ont des textures.
-- Une qualité par mod, ou la même pour tous d'un clic :
+### Niveaux de qualité
 
 | Niveau | Taille d'une texture de bloc |
 |---|---|
@@ -38,9 +37,28 @@
 | Très haute | 256x256 |
 | **Réaliste** | 512x512, textures refaites de zéro (matières réalistes) |
 
+- Niveaux bas : textures d'origine faites à la main, sinon moyenne des pixels.
+- Niveaux hauts : agrandissement Scale2x, grain fin et variations douces, raccord entre blocs gardé.
+- Réaliste : moteur `RealisticEngine` (contours lissés, matière choisie d'après le nom de la texture, relief), variantes des surfaces (asphalte, béton, pavés, pierre) `__rv1..7`, fichiers fournis par les mods (textures, modèles 3D, états de blocs) servis en priorité.
+
+### Écran de choix
+
+- Un seul écran liste **tous les mods « La Papeterie - … » installés** qui ont des textures.
+- Une qualité par mod, ou la même pour tous d'un clic (« Tous les mods »).
+- Ouverture automatique au tout premier lancement, avant le menu principal.
+- Accès par Options > Graphismes, par le bouton « Configurer » de ce mod ou de tout mod La Papeterie sans écran propre.
+
+### Application
+
 - Concerne les blocs (posés), les objets (inventaire), les portes, les entités, les particules et les vêtements de PersoManager. Les interfaces (GUI) ne changent pas.
 - Appliqué tout de suite : les ressources sont rechargées, sans redémarrer le jeu.
+- Cache des textures générées : seul le premier chargement d'un niveau est long.
 - Aucune modification nécessaire dans les autres mods : ils fonctionnent aussi sans ce mod (en Moyenne).
+
+### Outils de génération (dépôt)
+
+- `Redraw.java` et `GenQualite.java` : textures des 6 niveaux à partir des originales.
+- `real_models.js` et `tools/scratch/` : textures Réaliste faites à l'avance pour chaque mod.
 
 ## 📦 Installation
 
@@ -60,7 +78,7 @@ Choisir la qualité de chaque mod (ou « Tous les mods »), puis **Appliquer**.
 
 > Très haute et Réaliste demandent beaucoup de mémoire vidéo. Mettre tous les mods en Réaliste peut dépasser la taille maximale de l'atlas de textures de la carte graphique : choisissez Réaliste pour quelques mods seulement.
 >
-> Le niveau Ultra (512x512 agrandi) n'existe plus depuis la 1.0.3 : le 512x512 est réservé au Réaliste. Un ancien réglage `ultra` passe en Réaliste.
+> Un ancien réglage `ultra` passe en Réaliste.
 
 ## 💬 Commandes et configuration
 
@@ -83,6 +101,8 @@ Valeurs : `very_low`, `low`, `medium`, `high`, `very_high`, `realistic`. Un mod 
 - Les textures des mods sont fabriquées à l’avance avec les outils de ce dépôt :
   - `java tools/Redraw.java <mod> [exclusions]` : **redessine** chaque texture à partir de l’originale (16x16 / 32x32) pour les 6 niveaux. Il découpe la texture en zones (peinture, fond, briques, joints…) et retrace leurs contours en courbes lisses. L’intérieur de chaque zone reprend les nuances de l’original, avec un grain plus fin que l’original. Les textures se raccordent d’un bloc à l’autre.
   - `java tools/GenQualite.java <mod>` : remplit les niveaux manquants des textures déjà dessinées en 64x64 (sans écraser un fichier existant).
+  - `node tools/real_models.js <dossier du mod> [--force]` : fabrique les textures **Réaliste** faites à l'avance (512 px) en lisant les modèles 3D : chaque face reçoit sa matière (métal brossé, bois, plastique, écran, verre, cuir, tissu) avec relief, ombre de contact et contours lissés ; les icônes gardent une silhouette ronde. Sortie : `lapapeterie_quality/realistic/`.
+  - `node tools/scratch/<mod>.js <dossier du mod>` : textures **Réaliste dessinées de zéro** (formes vectorielles, relief, matières, texte) — `lib.js` (dessin), `faces.js` (faces des modèles 3D). Fait : Économie, Véhicules, Casino, ArchitectureCraft (`petits_mods.js`), MTR, MinePhone, Electricity (`mods_divers.js`), CinemaTV (`cinematv.js`), photos MinePhone (`minephone_photos.js`), FlenixRoads (`flenixroads.js`, variantes `__rv1..3` faites à la main, servies avant celles du moteur) ; `regions.js` repeint zone par zone les atlas sans plan connu.
 - Pour fournir une texture faite à la main pour un niveau, il suffit de l'ajouter au mod concerné dans `src/main/resources/lapapeterie_quality/<niveau>/assets/...` : elle remplace la version générée.
 
 ## 🛠️ Compiler depuis les sources
@@ -115,13 +135,12 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - NoCraft](https://github.com/Yahiito/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
 | [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
 | [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
+| [La Papeterie - Temps](https://github.com/Yahiito/LaPapeterie-Temps) | Yahiito | Durée des journées réglable, soleil qui se couche plus tard l'été, calendrier du monde commun aux mods. |
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
+
 ## 📄 Crédits et licence
 
 Mod développé par **Yahiito** pour la suite La Papeterie.
 
 © Yahiito — Tous droits réservés.
-
-- `node tools/real_models.js <dossier du mod> [--force]` : fabrique les textures **Réaliste** faites à l'avance (512 px) en lisant les modèles 3D : chaque face reçoit sa matière (métal brossé, bois, plastique, écran, verre, cuir, tissu) avec relief, ombre de contact et contours lissés ; les icônes gardent une silhouette ronde. Sortie : `lapapeterie_quality/realistic/`.
-- `node tools/scratch/<mod>.js <dossier du mod>` : textures **Réaliste dessinées de zéro** (formes vectorielles, relief, matières, texte) — `lib.js` (dessin), `faces.js` (faces des modèles 3D). Fait : Économie, Véhicules, Casino, ArchitectureCraft (`petits_mods.js`), MTR, MinePhone, Electricity (`mods_divers.js`), CinemaTV (`cinematv.js`), photos MinePhone (`minephone_photos.js`), FlenixRoads (`flenixroads.js`, variantes `__rv1..3` faites à la main, servies avant celles du moteur) ; `regions.js` repeint zone par zone les atlas sans plan connu.
