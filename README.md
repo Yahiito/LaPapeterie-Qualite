@@ -6,6 +6,7 @@
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Fabric](https://img.shields.io/badge/Fabric-1.20.1-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
 ![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1F3E8C)
 
@@ -62,8 +63,16 @@
 
 ## 📦 Installation
 
+Le mod est côté client uniquement (inutile sur le serveur).
+
+**Forge**
 1. Installer Forge 1.20.1 (47.x).
-2. Mettre `lapapeterie_qualite-1.0.3.jar` dans le dossier `mods` **du client** (inutile sur le serveur).
+2. Mettre `lapapeterie_qualite-1.0.3.jar` dans le dossier `mods` du client.
+
+**Fabric**
+1. Installer Fabric Loader 1.20.1 (0.14 ou plus) et [Fabric API](https://modrinth.com/mod/fabric-api).
+2. Mettre `lapapeterie_qualite-fabric-1.0.3.jar` dans le dossier `mods` du client.
+3. Facultatif : [Mod Menu](https://modrinth.com/mod/modmenu), pour le bouton « Configurer » dans la liste des mods.
 
 ## 🎮 Prise en main
 
@@ -71,7 +80,7 @@ Au tout premier lancement, l'écran s'ouvre tout seul avant le menu principal po
 
 Ouvrir l'écran de trois façons :
 - **Options > Graphismes** : bouton « Qualité La Papeterie... » en haut à gauche ;
-- **Mods** : bouton « Configurer » de La Papeterie - Qualité ;
+- **Mods** (Forge, ou Mod Menu sous Fabric) : bouton « Configurer » de La Papeterie - Qualité ;
 - **Mods** : bouton « Configurer » de n'importe quel mod La Papeterie qui n'a pas déjà son propre écran.
 
 Choisir la qualité de chaque mod (ou « Tous les mods »), puis **Appliquer**.
@@ -112,7 +121,10 @@ Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un J
 ```bash
 ./gradlew build       # → build/libs/lapapeterie_qualite-1.0.3.jar
 ./gradlew runClient   # lancer un client de test
+./gradlew -p fabric build   # → fabric/build/libs/lapapeterie_qualite-fabric-1.0.3.jar
 ```
+
+Le code commun est dans `src/main/java` ; seuls les points d'entrée propres au chargeur diffèrent (`ClientSetup` et `ForgePlatform` pour Forge, `fabric/` pour Fabric).
 
 ## 🧩 La suite La Papeterie
 

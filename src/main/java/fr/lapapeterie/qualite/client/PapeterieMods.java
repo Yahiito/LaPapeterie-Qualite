@@ -1,9 +1,5 @@
 package fr.lapapeterie.qualite.client;
 
-import fr.lapapeterie.qualite.LaPapeterieQualite;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.forgespi.language.IModInfo;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,18 +20,17 @@ public final class PapeterieMods {
     public static synchronized List<Entry> all() {
         if (cache != null) return cache;
         List<Entry> list = new ArrayList<>();
-        for (IModInfo info : ModList.get().getMods()) {
-            if (!info.getDisplayName().startsWith("La Papeterie") || info.getModId().equals(LaPapeterieQualite.MODID)) continue;
-            Path assets = info.getOwningFile().getFile().findResource("assets");
-            if (!Files.isDirectory(assets)) continue;
+        for (Platform.Mod m : Platform.get().mods()) {
+            if (!m.name().startsWith("La Papeterie") || m.id().equals(QualityPack.ID)) continue;
+            Path assets = m.assets();
+            if (assets == null || !Files.isDirectory(assets)) continue;
             List<String> ns = new ArrayList<>();
             try (Stream<Path> s = Files.list(assets)) {
                 s.filter(p -> Files.isDirectory(p.resolve("textures"))).forEach(p -> ns.add(name(p)));
             } catch (IOException ignored) {
             }
             if (ns.isEmpty()) continue;
-            Path root = info.getOwningFile().getFile().findResource("assets").getParent();
-            list.add(new Entry(info.getModId(), info.getDisplayName(), info.getVersion().toString(), root, ns));
+            list.add(new Entry(m.id(), m.name(), m.version(), assets.getParent(), ns));
         }
         java.text.Collator col = java.text.Collator.getInstance(java.util.Locale.FRENCH);
         list.sort(Comparator.comparing(Entry::name, col));

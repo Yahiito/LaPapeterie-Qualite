@@ -8,7 +8,6 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.resources.IoSupplier;
-import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -35,6 +34,13 @@ public class QualityPack implements PackResources {
     private record Src(PapeterieMods.Entry mod, Quality quality) {}
 
     private final Map<String, Src> byNamespace = new HashMap<>();
+
+    /** Le pack tel qu'il est ajouté au dépôt des packs de ressources du client (null si illisible). */
+    public static net.minecraft.server.packs.repository.Pack create() {
+        return net.minecraft.server.packs.repository.Pack.readMetaAndCreate(ID, Component.literal("La Papeterie - Qualité"), true,
+                id -> new QualityPack(), PackType.CLIENT_RESOURCES, net.minecraft.server.packs.repository.Pack.Position.TOP,
+                net.minecraft.server.packs.repository.PackSource.BUILT_IN);
+    }
 
     public QualityPack() {
         for (PapeterieMods.Entry e : PapeterieMods.all()) {
@@ -108,7 +114,7 @@ public class QualityPack implements PackResources {
         CRC32 crc = new CRC32();
         crc.update(bytes);
         crc.update(src.mod().modId().getBytes());
-        Path cache = FMLPaths.GAMEDIR.get().resolve("lapapeterie_qualite_cache").resolve("realistic_v1").resolve(ns)
+        Path cache = Platform.get().gameDir().resolve("lapapeterie_qualite_cache").resolve("realistic_v1").resolve(ns)
                 .resolve(path.substring(0, path.length() - 4) + variant + "_" + Long.toHexString(crc.getValue()) + ".png");
         if (Files.isRegularFile(cache)) return Files.newInputStream(cache);
         try (NativeImage img = NativeImage.read(new ByteArrayInputStream(bytes));
@@ -129,7 +135,7 @@ public class QualityPack implements PackResources {
             }
             return Files.newInputStream(cache);
         } catch (Exception e) {
-            ClientSetup.LOGGER.warn("Texture réaliste {}:{} impossible : {}", ns, path, e.toString());
+            Platform.LOGGER.warn("Texture réaliste {}:{} impossible : {}", ns, path, e.toString());
             return Files.newInputStream(fb);
         }
     }
@@ -143,7 +149,7 @@ public class QualityPack implements PackResources {
         byte[] bytes = Files.readAllBytes(def);
         CRC32 crc = new CRC32();
         crc.update(bytes);
-        Path cache = FMLPaths.GAMEDIR.get().resolve("lapapeterie_qualite_cache").resolve(q.id).resolve(ns)
+        Path cache = Platform.get().gameDir().resolve("lapapeterie_qualite_cache").resolve(q.id).resolve(ns)
                 .resolve(path.substring(0, path.length() - 4) + "_" + Long.toHexString(crc.getValue()) + ".png");
         if (Files.isRegularFile(cache)) return Files.newInputStream(cache);
         try (NativeImage src = NativeImage.read(new ByteArrayInputStream(bytes))) {
@@ -157,7 +163,7 @@ public class QualityPack implements PackResources {
             }
             return Files.newInputStream(cache);
         } catch (Exception e) {
-            ClientSetup.LOGGER.warn("Texture {}:{} non convertie : {}", ns, path, e.toString());
+            Platform.LOGGER.warn("Texture {}:{} non convertie : {}", ns, path, e.toString());
             return new ByteArrayInputStream(bytes);
         }
     }
@@ -197,7 +203,7 @@ public class QualityPack implements PackResources {
                     if (loc != null) out.accept(loc, () -> Files.newInputStream(p));
                 });
             } catch (IOException e) {
-                ClientSetup.LOGGER.warn("Lecture de {} impossible", ls, e);
+                Platform.LOGGER.warn("Lecture de {} impossible", ls, e);
             }
         }
         Path base = src.mod().root().resolve("assets").resolve(ns);
@@ -221,7 +227,7 @@ public class QualityPack implements PackResources {
                 }
             });
         } catch (IOException e) {
-            ClientSetup.LOGGER.warn("Lecture de {} impossible", start, e);
+            Platform.LOGGER.warn("Lecture de {} impossible", start, e);
         }
     }
 

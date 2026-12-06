@@ -3,7 +3,6 @@ package fr.lapapeterie.qualite.client;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.io.Reader;
 import java.io.Writer;
@@ -22,7 +21,7 @@ public final class QualityConfig {
     private QualityConfig() {}
 
     private static Path file() {
-        return FMLPaths.CONFIGDIR.get().resolve("lapapeterie_qualite.json");
+        return Platform.get().configDir().resolve("lapapeterie_qualite.json");
     }
 
     public static synchronized Quality get(String modId) {
@@ -57,7 +56,7 @@ public final class QualityConfig {
         try (Writer w = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {
             GSON.toJson(o, w);
         } catch (Exception e) {
-            ClientSetup.LOGGER.error("Impossible d'enregistrer {}", file(), e);
+            Platform.LOGGER.error("Impossible d'enregistrer {}", file(), e);
         }
     }
 }

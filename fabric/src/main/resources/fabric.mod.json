@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "lapapeterie_qualite",
+  "version": "${version}",
+  "name": "La Papeterie - Qualité",
+  "description": "Un seul écran pour choisir la qualité des textures de chaque mod La Papeterie installé : 16x16 (très basse) à 512x512 (Réaliste).",
+  "authors": ["Yahiito"],
+  "contact": { "issues": "https://github.com/Yahiito/LaPapeterie-Qualite/issues" },
+  "license": "All Rights Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["fr.lapapeterie.qualite.fabric.QualiteFabric"],
+    "modmenu": ["fr.lapapeterie.qualite.fabric.ModMenuIntegration"]
+  },
+  "mixins": ["lapapeterie_qualite.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.14",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17"
+  }
+}

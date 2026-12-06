@@ -1,6 +1,5 @@
 package fr.lapapeterie.qualite.client;
 
-import com.mojang.logging.LogUtils;
 import fr.lapapeterie.qualite.LaPapeterieQualite;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -8,7 +7,6 @@ import net.minecraft.client.gui.screens.VideoSettingsScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.server.packs.repository.PackSource;
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -16,14 +14,14 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import org.slf4j.Logger;
 
 public final class ClientSetup {
-    public static final Logger LOGGER = LogUtils.getLogger();
+    
 
     private ClientSetup() {}
 
     public static void init(IEventBus modBus) {
+        Platform.set(new ForgePlatform());
         modBus.addListener(ClientSetup::addPacks);
         modBus.addListener(ClientSetup::setup);
         MinecraftForge.EVENT_BUS.addListener(ClientSetup::screenInit);
@@ -39,8 +37,7 @@ public final class ClientSetup {
 
     private static void addPacks(AddPackFindersEvent event) {
         if (event.getPackType() != PackType.CLIENT_RESOURCES) return;
-        Pack pack = Pack.readMetaAndCreate(QualityPack.ID, Component.literal("La Papeterie - Qualité"), true,
-                id -> new QualityPack(), PackType.CLIENT_RESOURCES, Pack.Position.TOP, PackSource.BUILT_IN);
+        Pack pack = QualityPack.create();
         if (pack != null) event.addRepositorySource(consumer -> consumer.accept(pack));
     }
 
