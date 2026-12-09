@@ -21,7 +21,8 @@ public final class PapeterieMods {
         if (cache != null) return cache;
         List<Entry> list = new ArrayList<>();
         for (Platform.Mod m : Platform.get().mods()) {
-            if (!m.name().startsWith("La Papeterie") || m.id().equals(QualityPack.ID)) continue;
+            // nom affiché « La Papeterie - ... » ou identifiant lapapeterie_... (MTR s'affiche « lapapeterie_mtr »)
+            if (!(m.name().startsWith("La Papeterie") || m.id().startsWith("lapapeterie_")) || m.id().equals(QualityPack.ID)) continue;
             Path assets = m.assets();
             if (assets == null || !Files.isDirectory(assets)) continue;
             List<String> ns = new ArrayList<>();
