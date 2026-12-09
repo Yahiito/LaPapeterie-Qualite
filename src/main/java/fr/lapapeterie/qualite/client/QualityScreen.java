@@ -18,7 +18,7 @@ public class QualityScreen extends Screen {
     private final List<PapeterieMods.Entry> mods = PapeterieMods.all();
     private final Map<String, Quality> chosen = new HashMap<>();
     private int scroll;
-    private Quality all = Quality.MEDIUM;
+    private Quality all = Quality.REALISTIC;
 
     public QualityScreen(Screen parent) {
         super(Component.literal("Qualité des textures - La Papeterie"));
@@ -28,7 +28,7 @@ public class QualityScreen extends Screen {
     }
 
     private int visibleRows() {
-        return Math.max(1, (height - 110) / ROW);
+        return Math.max(1, (height - 124) / ROW);
     }
 
     @Override
@@ -83,9 +83,11 @@ public class QualityScreen extends Screen {
         g.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
         if (mods.isEmpty()) g.drawCenteredString(font, "Aucun mod La Papeterie avec des textures n'est installé.", width / 2, 70, 0xAAAAAA);
         boolean heavy = chosen.values().stream().anyMatch(q -> q.size >= 256);
-        g.drawCenteredString(font, heavy ? "Très haute / Réaliste : beaucoup de mémoire vidéo, le premier chargement est long."
-                : "Moyenne = qualité par défaut. Les textures sont générées au premier chargement puis gardées en cache.",
-                width / 2, height - 44, heavy ? 0xFFAA55 : 0x909090);
+        g.drawCenteredString(font, heavy ? "Réaliste / Très haute : beaucoup de mémoire vidéo, le premier chargement est long."
+                : "Les textures sont générées au premier chargement puis gardées en cache.",
+                width / 2, height - 56, heavy ? 0xFFAA55 : 0x909090);
+        g.drawCenteredString(font, "Si le jeu bug ou rame, baisse la qualité (par défaut : Réaliste 512x512).",
+                width / 2, height - 44, 0xFF5555);
     }
 
     @Override

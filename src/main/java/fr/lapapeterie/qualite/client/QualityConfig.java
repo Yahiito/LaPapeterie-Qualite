@@ -12,7 +12,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** config/lapapeterie_qualite.json : { "<modid>": "medium", ... }. Absent = moyenne (64x64). */
+/** config/lapapeterie_qualite.json : { "<modid>": "medium", ... }. Absent = Réaliste (512x512). */
 public final class QualityConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Map<String, Quality> LEVELS = new LinkedHashMap<>();
@@ -26,7 +26,7 @@ public final class QualityConfig {
 
     public static synchronized Quality get(String modId) {
         load();
-        return LEVELS.getOrDefault(modId, Quality.MEDIUM);
+        return LEVELS.getOrDefault(modId, Quality.REALISTIC);
     }
 
     public static synchronized void set(String modId, Quality q) {
@@ -41,7 +41,7 @@ public final class QualityConfig {
             JsonObject o = GSON.fromJson(r, JsonObject.class);
             if (o != null) o.entrySet().forEach(e -> LEVELS.put(e.getKey(), Quality.byId(e.getValue().getAsString())));
         } catch (Exception ignored) {
-            // pas encore de fichier : tout en moyenne
+            // pas encore de fichier : tout en Réaliste
         }
     }
 
