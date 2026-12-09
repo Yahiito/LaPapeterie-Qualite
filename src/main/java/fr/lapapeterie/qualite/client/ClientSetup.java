@@ -26,6 +26,9 @@ public final class ClientSetup {
         modBus.addListener(ClientSetup::setup);
         MinecraftForge.EVENT_BUS.addListener(ClientSetup::screenInit);
         MinecraftForge.EVENT_BUS.addListener(ClientSetup::firstLaunch);
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ClientTickEvent e) -> {
+            if (e.phase == net.minecraftforge.event.TickEvent.Phase.END) AtlasGuard.tick(Minecraft.getInstance());
+        });
     }
 
     /** Premier lancement : propose le choix de la qualité avant l'écran titre (modifiable ensuite dans Options > Graphismes). */

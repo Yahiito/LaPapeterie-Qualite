@@ -16,6 +16,7 @@ public final class QualiteFabric implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Platform.set(new FabricPlatform());
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(fr.lapapeterie.qualite.client.AtlasGuard::tick);
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
             // Premier lancement : choix de la qualité avant l'écran titre.
             if (screen instanceof TitleScreen && QualityConfig.firstRun()) {

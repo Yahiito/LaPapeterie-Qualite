@@ -43,8 +43,9 @@ public class QualityPack implements PackResources {
     }
 
     public QualityPack() {
+        AtlasGuard.reloadStarted();
         for (PapeterieMods.Entry e : PapeterieMods.all()) {
-            Quality q = QualityConfig.get(e.modId());
+            Quality q = QualityConfig.effective(e.modId());
             if (q == Quality.MEDIUM) continue;
             for (String ns : e.namespaces()) byNamespace.put(ns, new Src(e, q));
         }

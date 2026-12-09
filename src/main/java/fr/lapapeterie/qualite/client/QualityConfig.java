@@ -16,6 +16,8 @@ import java.util.Map;
 public final class QualityConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Map<String, Quality> LEVELS = new LinkedHashMap<>();
+    private static final String CAP_KEY = "_repli_auto";
+    private static Quality cap;
     private static boolean loaded;
 
     private QualityConfig() {}
@@ -34,12 +36,41 @@ public final class QualityConfig {
         LEVELS.put(modId, q);
     }
 
+    /** Qualité réellement appliquée : le choix du joueur, plafonné par le repli automatique. */
+    public static synchronized Quality effective(String modId) {
+        Quality q = get(modId);
+        return cap != null && q.size > cap.size ? cap : q;
+    }
+
+    /** Plafond posé par le repli automatique (null = aucun). */
+    public static synchronized Quality cap() {
+        load();
+        return cap;
+    }
+
+    public static synchronized void setCap(Quality q) {
+        load();
+        cap = q;
+    }
+
+    /** Cran suivant vers le bas à partir du plafond actuel (ou du niveau le plus haut choisi) ; null si déjà en Moyenne. */
+    public static synchronized Quality lower(Quality from) {
+        load();
+        int top = from != null ? from.size : 0;
+        if (from == null) for (PapeterieMods.Entry e : PapeterieMods.all()) top = Math.max(top, get(e.modId()).size);
+        for (Quality q : new Quality[]{Quality.VERY_HIGH, Quality.HIGH, Quality.MEDIUM}) if (q.size < top) return q;
+        return null;
+    }
+
     private static void load() {
         if (loaded) return;
         loaded = true;
         try (Reader r = Files.newBufferedReader(file(), StandardCharsets.UTF_8)) {
             JsonObject o = GSON.fromJson(r, JsonObject.class);
-            if (o != null) o.entrySet().forEach(e -> LEVELS.put(e.getKey(), Quality.byId(e.getValue().getAsString())));
+            if (o != null) o.entrySet().forEach(e -> {
+                if (CAP_KEY.equals(e.getKey())) cap = Quality.byId(e.getValue().getAsString());
+                else LEVELS.put(e.getKey(), Quality.byId(e.getValue().getAsString()));
+            });
         } catch (Exception ignored) {
             // pas encore de fichier : tout en Réaliste
         }
@@ -53,6 +84,7 @@ public final class QualityConfig {
     public static synchronized void save() {
         JsonObject o = new JsonObject();
         LEVELS.forEach((k, v) -> o.addProperty(k, v.id));
+        if (cap != null) o.addProperty(CAP_KEY, cap.id);
         try (Writer w = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {
             GSON.toJson(o, w);
         } catch (Exception e) {

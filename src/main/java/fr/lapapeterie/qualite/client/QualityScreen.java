@@ -28,7 +28,7 @@ public class QualityScreen extends Screen {
     }
 
     private int visibleRows() {
-        return Math.max(1, (height - 124) / ROW);
+        return Math.max(1, (height - 136) / ROW);
     }
 
     @Override
@@ -63,6 +63,7 @@ public class QualityScreen extends Screen {
         }
         minecraft.setScreen(parent);
         if (changed) {
+            QualityConfig.setCap(null); // nouveau choix : le repli automatique sera refait si besoin
             QualityConfig.save();
             minecraft.reloadResourcePacks();
         }
@@ -82,6 +83,9 @@ public class QualityScreen extends Screen {
         super.render(g, mx, my, pt);
         g.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
         if (mods.isEmpty()) g.drawCenteredString(font, "Aucun mod La Papeterie avec des textures n'est installé.", width / 2, 70, 0xAAAAAA);
+        Quality cap = QualityConfig.cap();
+        if (cap != null) g.drawCenteredString(font, "Qualité réduite automatiquement à " + cap.label + " (" + cap.size + "x" + cap.size + ") : textures trop lourdes pour la carte graphique.",
+                width / 2, height - 68, 0xFFAA55);
         boolean heavy = chosen.values().stream().anyMatch(q -> q.size >= 256);
         g.drawCenteredString(font, heavy ? "Réaliste / Très haute : beaucoup de mémoire vidéo, le premier chargement est long."
                 : "Les textures sont générées au premier chargement puis gardées en cache.",
