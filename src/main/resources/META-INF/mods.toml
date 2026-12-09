@@ -9,7 +9,7 @@ version="${mod_version}"
 displayName="La Papeterie - Qualité"
 authors="Yahiito"
 displayTest="IGNORE_ALL_VERSION"
-description='''Un seul écran pour choisir la qualité des textures de chaque mod La Papeterie installé : 16x16 (très basse) à 512x512 (ultra).'''
+description='''Un seul écran pour choisir la qualité des textures de chaque mod La Papeterie installé : 16x16 (très basse) à 512x512 (réaliste).'''
 
 [[dependencies.lapapeterie_qualite]]
 modId="forge"

@@ -70,6 +70,12 @@ public class QualityPack implements PackResources {
     static final int VARIANTS = 7;
     private static final java.util.regex.Pattern VARIANT = java.util.regex.Pattern.compile("(.*)__rv([0-9])[.]png");
 
+    /** Variantes actives en Réaliste, ou au niveau maximal d'un mod plafonné à Très haute (FlenixRoads). */
+    private static boolean variants(Src src) {
+        Quality q = src.quality();
+        return q == Quality.REALISTIC || (q == Quality.VERY_HIGH && Quality.maxFor(src.mod().modId()) == Quality.VERY_HIGH);
+    }
+
     static boolean varied(String modId, String path) {
         if (!path.startsWith("textures/block")) return false;
         var m = fr.lapapeterie.qualite.client.realistic.RealisticEngine.classify(modId, path, false);
@@ -81,10 +87,11 @@ public class QualityPack implements PackResources {
         if (vm.matches()) {
             String basePath = vm.group(1) + ".png";
             int n = vm.group(2).charAt(0) - 48;
-            if (src.quality() != Quality.REALISTIC || n < 1 || n > VARIANTS) return null;
+            if (!variants(src) || n < 1 || n > VARIANTS) return null;
             // variante dessinée à la main (lapapeterie_quality/realistic/...__rvN.png) en priorité
             Path ownV = src.mod().root().resolve("lapapeterie_quality").resolve("realistic").resolve("assets").resolve(ns).resolve(path);
             if (Files.isRegularFile(ownV)) return () -> Files.newInputStream(ownV);
+            if (src.quality() != Quality.REALISTIC) return null;
             if (!varied(src.mod().modId(), basePath)) return null;
             Path def = src.mod().root().resolve("assets").resolve(ns).resolve(basePath);
             if (!Files.isRegularFile(def)) return null;
@@ -108,7 +115,7 @@ public class QualityPack implements PackResources {
     /** Texture « Réaliste » refaite par RealisticEngine depuis le dessin d'origine (cache sur disque). */
     private static InputStream realistic(Src src, Path def, Path fallback, String ns, String path, String variant) throws IOException {
         Path fb = fallback != null ? fallback : def;
-        if (Files.isRegularFile(def.resolveSibling(def.getFileName() + ".mcmeta"))) return Files.newInputStream(fb); // animée : Ultra
+        if (Files.isRegularFile(def.resolveSibling(def.getFileName() + ".mcmeta"))) return Files.newInputStream(fb); // animée : texture fournie ou d'origine
         Path low = src.mod().root().resolve("lapapeterie_quality").resolve("low").resolve("assets").resolve(ns).resolve(path);
         Path from = Files.isRegularFile(low) ? low : def;
         byte[] bytes = Files.readAllBytes(from);
@@ -217,7 +224,7 @@ public class QualityPack implements PackResources {
                 ResourceLocation loc = ResourceLocation.tryBuild(ns, rel);
                 IoSupplier<InputStream> sup = loc == null ? null : supplier(src, ns, rel);
                 if (sup != null) out.accept(loc, sup);
-                if (sup != null && src.quality() == Quality.REALISTIC && rel.endsWith(".png") && varied(src.mod().modId(), rel)
+                if (sup != null && variants(src) && rel.endsWith(".png") && varied(src.mod().modId(), rel)
                         && !Files.isRegularFile(p.resolveSibling(p.getFileName() + ".mcmeta"))) {
                     for (int n = 1; n <= VARIANTS; n++) {
                         String vr = rel.substring(0, rel.length() - 4) + "__rv" + n + ".png";

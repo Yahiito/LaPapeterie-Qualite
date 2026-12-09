@@ -38,15 +38,16 @@ public class QualityScreen extends Screen {
         addRenderableWidget(CycleButton.builder(Quality::text).withValues(Quality.choices()).withInitialValue(all)
                 .create(x, 30, 310, 20, Component.literal("Tous les mods"), (b, q) -> {
                     all = q;
-                    mods.forEach(e -> chosen.put(e.modId(), q));
+                    mods.forEach(e -> chosen.put(e.modId(), Quality.clamp(e.modId(), q)));
                     init();
                 }));
         scroll = Mth.clamp(scroll, 0, Math.max(0, mods.size() - visibleRows()));
         int y = 60;
         for (int i = scroll; i < Math.min(mods.size(), scroll + visibleRows()); i++, y += ROW) {
             PapeterieMods.Entry e = mods.get(i);
-            addRenderableWidget(CycleButton.builder(Quality::text).withValues(Quality.choices()).withInitialValue(chosen.get(e.modId()))
-                    .create(x, y, 310, 20, Component.literal(e.name().replace("La Papeterie - ", "")), (b, q) -> chosen.put(e.modId(), q)));
+            addRenderableWidget(CycleButton.builder(Quality::text).withValues(Quality.choices(e.modId())).withInitialValue(Quality.clamp(e.modId(), chosen.get(e.modId())))
+                    .create(x, y, 310, 20, Component.literal(e.name().replace("La Papeterie - ", "")
+                            + (Quality.maxFor(e.modId()) != Quality.REALISTIC ? " (max " + Quality.maxFor(e.modId()).size + "x" + Quality.maxFor(e.modId()).size + ")" : "")), (b, q) -> chosen.put(e.modId(), q)));
         }
         addRenderableWidget(Button.builder(Component.literal("Appliquer"), b -> apply()).bounds(width / 2 - 155, height - 28, 150, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Annuler"), b -> onClose()).bounds(width / 2 + 5, height - 28, 150, 20).build());
@@ -84,7 +85,7 @@ public class QualityScreen extends Screen {
         g.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
         if (mods.isEmpty()) g.drawCenteredString(font, "Aucun mod La Papeterie avec des textures n'est installé.", width / 2, 70, 0xAAAAAA);
         Quality cap = QualityConfig.cap();
-        if (cap != null) g.drawCenteredString(font, "Qualité réduite automatiquement à " + cap.label + " (" + cap.size + "x" + cap.size + ") : textures trop lourdes pour la carte graphique.",
+        if (cap != null) g.drawCenteredString(font, "Qualité réduite automatiquement à " + cap.label + " (" + cap.size + "x" + cap.size + ") : atlas des blocs trop grand.",
                 width / 2, height - 68, 0xFFAA55);
         boolean heavy = chosen.values().stream().anyMatch(q -> q.size >= 256);
         g.drawCenteredString(font, heavy ? "Réaliste / Très haute : beaucoup de mémoire vidéo, le premier chargement est long."

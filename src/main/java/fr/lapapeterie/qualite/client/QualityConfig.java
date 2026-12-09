@@ -38,7 +38,7 @@ public final class QualityConfig {
 
     /** Qualité réellement appliquée : le choix du joueur, plafonné par le repli automatique. */
     public static synchronized Quality effective(String modId) {
-        Quality q = get(modId);
+        Quality q = Quality.clamp(modId, get(modId));
         return cap != null && q.size > cap.size ? cap : q;
     }
 

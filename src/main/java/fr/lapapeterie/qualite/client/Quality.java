@@ -9,8 +9,6 @@ public enum Quality {
     MEDIUM("medium", "Moyenne", 64),
     HIGH("high", "Haute", 128),
     VERY_HIGH("very_high", "Très haute", 256),
-    /** Plus proposé au choix : sert seulement de secours au Réaliste (fichiers lapapeterie_quality/ultra des mods). */
-    ULTRA("ultra", "Ultra", 512),
     /** Textures (et modèles 3D quand le mod en fournit) refaites de zéro, aussi réalistes que possible, en 512x512. */
     REALISTIC("realistic", "Réaliste", 512);
 
@@ -24,18 +22,37 @@ public enum Quality {
         this.size = size;
     }
 
-    /** Niveau utilisé quand un fichier manque à ce niveau (Réaliste → Ultra). */
+    /** Plus de niveau de secours : le 512x512 n'existe qu'en Réaliste. */
     public Quality fallback() {
-        return this == REALISTIC ? ULTRA : null;
+        return null;
     }
 
     public Component text() {
         return Component.literal(label + " (" + size + "x" + size + ")");
     }
 
-    /** Niveaux proposés dans l'écran : tous sauf Ultra (le 512x512 n'existe plus qu'en Réaliste). */
+    /** Niveaux proposés dans l'écran. */
     public static Quality[] choices() {
-        return java.util.Arrays.stream(values()).filter(q -> q != ULTRA).toArray(Quality[]::new);
+        return values();
+    }
+
+    /** Niveau le plus haut d'un mod : FlenixRoads s'arrête à 256x256 (routes posées en masse), ArchitectureCraft à 64x64. */
+    public static Quality maxFor(String modId) {
+        if ("flenixroads".equals(modId)) return VERY_HIGH;
+        if ("architecturecraft".equals(modId)) return MEDIUM;
+        return REALISTIC;
+    }
+
+    /** Niveaux proposés pour un mod (jusqu'à son maximum). */
+    public static Quality[] choices(String modId) {
+        Quality max = maxFor(modId);
+        return java.util.Arrays.stream(values()).filter(q -> q.ordinal() <= max.ordinal()).toArray(Quality[]::new);
+    }
+
+    /** Ramène un niveau au maximum du mod. */
+    public static Quality clamp(String modId, Quality q) {
+        Quality max = maxFor(modId);
+        return q.ordinal() > max.ordinal() ? max : q;
     }
 
     public static Quality byId(String id) {
