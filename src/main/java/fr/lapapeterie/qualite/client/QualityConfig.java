@@ -18,7 +18,15 @@ public final class QualityConfig {
     private static final Map<String, Quality> LEVELS = new LinkedHashMap<>();
     private static final String CAP_KEY = "_repli_auto";
     private static Quality cap;
+    private static final String VRAM_KEY = "_memoire_video_mo";
+    private static int vramMo;
     private static boolean loaded;
+
+    /** Mémoire vidéo forcée en Mo (clé « _memoire_video_mo »), 0 = détection automatique. */
+    public static synchronized int vramMo() {
+        load();
+        return vramMo;
+    }
 
     private QualityConfig() {}
 
@@ -69,6 +77,7 @@ public final class QualityConfig {
             JsonObject o = GSON.fromJson(r, JsonObject.class);
             if (o != null) o.entrySet().forEach(e -> {
                 if (CAP_KEY.equals(e.getKey())) cap = Quality.byId(e.getValue().getAsString());
+                else if (VRAM_KEY.equals(e.getKey())) vramMo = e.getValue().getAsInt();
                 else LEVELS.put(e.getKey(), Quality.byId(e.getValue().getAsString()));
             });
         } catch (Exception ignored) {
@@ -85,6 +94,7 @@ public final class QualityConfig {
         JsonObject o = new JsonObject();
         LEVELS.forEach((k, v) -> o.addProperty(k, v.id));
         if (cap != null) o.addProperty(CAP_KEY, cap.id);
+        if (vramMo > 0) o.addProperty(VRAM_KEY, vramMo);
         try (Writer w = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {
             GSON.toJson(o, w);
         } catch (Exception e) {
